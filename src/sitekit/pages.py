@@ -329,6 +329,13 @@ header nav a{border-left:0;padding:12px 18px}header a.go{display:none}}
 .formats{border:0;gap:6px;width:auto}.formats span{padding:5px 9px;border:1.5px solid var(--ink)!important}.legend{grid-template-columns:1fr}
 .hero .search{flex-direction:column;gap:8px}.hero .search input{border-right:1.5px solid var(--ink);border-radius:3px}.hero .search button{border-radius:3px;padding:12px}
 .home #out:not(:empty){padding:18px}.afterblock{padding:12px 18px}}
+.aicard{display:grid;grid-template-columns:1fr auto;gap:18px 32px;align-items:center;padding:20px 26px;border-bottom:1.5px solid var(--ink)}
+.aicard .aiask{font-size:18px;font-weight:600;margin:6px 0 4px;color:var(--ink)}.aicard .aians{margin:0;color:var(--muted);font-size:14.5px}
+.aigo{text-align:right;max-width:260px}.aigo .fine{margin:8px 0 0;font-size:11.5px}
+.aibtn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:1.5px solid var(--ink);border-radius:3px;background:#fff;color:#000;text-decoration:none;font-weight:600;white-space:nowrap}
+.aibtn:hover{background:var(--paper)}.oailogo{display:block;width:24px;height:24px;margin:-3px 0}
+.aicard.compact{border:1.5px solid var(--ink);margin:16px 0;padding:14px 18px}
+@media(max-width:700px){.aicard{grid-template-columns:1fr;padding:18px}.aigo{text-align:left;max-width:none}}
 /* the app at /plans: plain working sections inside the same sheet */
 .appsec{padding:24px 32px;border-bottom:1.5px solid var(--ink)}.appsec h1{font-size:26px;margin:0 0 14px}.appsec h2{font-size:20px;margin:0 0 4px}
 .appsec[hidden]{display:none}.app .search input{border:1.5px solid var(--ink);border-right:0;border-radius:3px 0 0 3px;background:var(--field)}
@@ -350,6 +357,7 @@ header .mgo{display:flex!important;font-weight:600}}
 """
 
 REPO_URL = "https://github.com/hthillman/site-base-plan"
+CHATGPT_APP_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6ae518a276648191910764059523510b"  # the published ChatGPT app
 GITHUB_ICON = (f'<a class="gh" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Open source on GitHub">'
                '<svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 '
                '5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 '
@@ -474,6 +482,19 @@ def _hero_lede() -> str:
 def _zoning_strip() -> str:
     c = zoning_counts()
     return f"{c['jurisdictions']} places" if c else "Where published"
+
+
+CHATGPT_LOGO = Path(__file__).parent / "static" / "openai-blossom.svg"  # OpenAI's own file, unaltered (openai.com/brand)
+
+
+def _chatgpt_card(compact: bool = False) -> str:
+    """The Basesheet app in ChatGPT: an example question and a link to the app's listing."""
+    logo = ('<img src="/static/openai-blossom.svg" alt="" width="24" height="24" class="oailogo">' if CHATGPT_LOGO.exists() else "")
+    ask = ("" if compact else '<p class="aiask">“Flood zone, lot size and zoning for 500 Capitol Way S, Olympia, WA? I need CAD files too.”</p>'
+           '<p class="aians">Basesheet answers in the chat with the key facts and a link to the files.</p>')
+    return (f'<section class="aicard{" compact" if compact else ""}"><div class="aiq"><span class="mono tag">Basesheet in ChatGPT</span>{ask}</div>'
+            f'<div class="aigo"><a class="aibtn" href="{CHATGPT_APP_URL}" data-ev="chatgpt_app">{logo}Open in ChatGPT →</a>'
+            '<p class="fine">Free, no account needed.</p></div></section>')
 
 
 def _plans_section() -> str:
@@ -845,10 +866,11 @@ def index(parcel_states: list[str], needs_code: bool, preload: dict | None = Non
 <div><span class="mono tag">Parcels</span><b>County assessors</b><p>Lines, parcel numbers, neighbors in {n} states{county_txt}</p></div>
 <div><span class="mono tag">Zoning</span><b>{_zoning_strip()}</b><p>District and rules where covered</p><p class="mono striplink"><a href="/sources">Accuracy and sources →</a></p></div>
 </div>
+{_chatgpt_card()}
 <section class="sheetsec" id="how"><div class="no mono"><b>02</b>How it works</div><div class="body"><div class="steps">
 <div><div class="mono tag">A</div><h3>Enter an address</h3><p>Or a parcel number or coordinates. Combine up to five parcels into one site.</p></div>
 <div><div class="mono tag">B</div><h3>We assemble the site</h3><p>Every layer clipped to your site, in State Plane coordinates, on standard CAD layers or your own.</p></div>
-<div><div class="mono tag">C</div><h3>Download and draw</h3><p>DXF, SketchUp terrain, Civil 3D LandXML, GIS layers and a PDF summary sheet. Or ask for one in <a href="/guides/use-in-chatgpt-and-claude" data-ev="ai_setup">ChatGPT and Claude</a>.</p></div>
+<div><div class="mono tag">C</div><h3>Download and draw</h3><p>DXF, SketchUp terrain, Civil 3D LandXML, GIS layers and a PDF summary sheet. Or ask for one with the <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae518a276648191910764059523510b" data-ev="chatgpt_app">Basesheet app in ChatGPT</a>, or <a href="/guides/use-in-chatgpt-and-claude" data-ev="ai_setup">in Claude</a>.</p></div>
 </div></div></section>
 <section class="sheetsec"><div class="no mono"><b>03</b>What you get</div><div class="body"><div class="outs">
 <figure><img src="/static/out-sheet.jpg" width="900" height="582" loading="lazy" alt="PDF summary sheet for the Olympia example, with an office title block"><figcaption><b>PDF sheets</b>Map, legend, sources and your title block (Pro)</figcaption></figure>
@@ -874,7 +896,7 @@ def index(parcel_states: list[str], needs_code: bool, preload: dict | None = Non
                         "DXF for AutoCAD, COLLADA terrain for SketchUp, LandXML for Civil 3D, GeoJSON and GeoTIFF for GIS, KML, PDF",
                         "Multi-parcel sites and custom CAD layer names"],
         "author": {"@type": "Person", "name": "Hunter Hillman"},
-        "license": "https://opensource.org/licenses/MIT", "sameAs": [REPO_URL],
+        "license": "https://opensource.org/licenses/MIT", "sameAs": [REPO_URL, CHATGPT_APP_URL],
     }
     return layout("Basesheet: free site context from any US address (DXF, SketchUp, Civil 3D, GIS)", "/", body, script,
                   jsonld=[app_ld, {"@context": "https://schema.org", "@type": "WebSite", "name": "Basesheet", "url": SITE_URL or "/"}])
@@ -1059,7 +1081,7 @@ and isn't covered, you can add it: it's one small file. See the contributing gui
 The server address is <code>{SITE_URL or ""}/mcp</code>.</p>
 <ul>
 <li><b>Claude:</b> Settings → Connectors → Add custom connector, and paste the address. Then ask something like "Build a base plan for 123 Main St, Springfield, IL".</li>
-<li><b>ChatGPT:</b> turn on Developer mode (Settings → Apps &amp; Connectors → Advanced), then create a connector with the same address and no authentication.</li>
+<li><b>ChatGPT:</b> add the <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae518a276648191910764059523510b" data-ev="chatgpt_app">Basesheet app</a> from ChatGPT's app directory.</li>
 <li><b>Other MCP clients</b> (Cursor, VS Code and others): add it as a remote MCP server over HTTP. No sign-in or key needed.</li>
 </ul>
 <p><a href="/guides/use-in-chatgpt-and-claude">Step-by-step setup and example questions</a>.</p>
