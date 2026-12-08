@@ -1399,7 +1399,7 @@ parking layout you can open in CAD, where draft zoning rule sheets exist. A star
 """
 
 
-PROMO = {"code": "YEAREND", "text": "Through December 31: Pro is $199 for the year with code YEAREND.", "until": "2026-12-31"}
+PROMO = {"code": "YEAREND", "text": "Through December 31: Pro is $199 for the year with code YEAREND on the yearly plan.", "until": "2026-12-31"}
 
 
 def _promo_line() -> str:
@@ -1407,15 +1407,22 @@ def _promo_line() -> str:
     from datetime import datetime, timedelta, timezone
 
     today = (datetime.now(timezone.utc) - timedelta(hours=8)).date().isoformat()
-    return f'<p class="promo"><b>{escape(PROMO["text"])}</b></p>' if PROMO and today <= PROMO["until"] else ""
+    return f'<p class="promo"><b>{escape(PROMO["text"])}</b></p>' if _promo_on() else ""
+
+
+def _promo_on() -> bool:
+    from datetime import datetime, timedelta, timezone
+
+    return bool(PROMO) and (datetime.now(timezone.utc) - timedelta(hours=8)).date().isoformat() <= PROMO["until"]
 
 
 def pro(prices: dict | None) -> str:
     m, y = (prices or {}).get("month"), (prices or {}).get("year")
     if m and y:  # choose monthly or yearly
         save = f" (save {y['saving_pct']}%)" if y.get("saving_pct") else ""
-        choice = (f'<div class="ivs"><label class="check"><input type="radio" name="iv" value="month" checked> {escape(m["label"])}</label>'
-                  f'<label class="check"><input type="radio" name="iv" value="year"> {escape(y["label"])}{escape(save)}</label></div>')
+        yr = _promo_on()  # the year-end code only works on the yearly plan, so start there while it runs
+        choice = (f'<div class="ivs"><label class="check"><input type="radio" name="iv" value="month"{"" if yr else " checked"}> {escape(m["label"])}</label>'
+                  f'<label class="check"><input type="radio" name="iv" value="year"{" checked" if yr else ""}> {escape(y["label"])}{escape(save)}</label></div>')
     else:
         choice = f'<p class="price">{escape(m["label"]) if m else "Monthly"}</p>'
 
