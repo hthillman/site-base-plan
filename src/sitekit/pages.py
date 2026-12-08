@@ -347,6 +347,7 @@ header nav a{border-left:0;padding:12px 18px}header a.go{display:none}}
 #plist .plan .acts button.again{color:var(--accent)}#signbox{margin-top:14px}#mlede{margin:0 0 6px}
 .inapp .titleblock{margin-top:0}
 header .mgo{display:none!important}
+.promo{border:1.5px solid var(--ink);background:color-mix(in srgb,var(--accent) 10%,var(--paper));padding:10px 14px;margin:14px 0 0;font-size:15px}
 .pricegrid{display:grid;grid-template-columns:1fr 1.7fr;border:1.5px solid var(--ink);margin:18px 0}
 .pricegrid .procard{border:0!important;border-left:1.5px solid var(--ink)!important;margin:0;background:color-mix(in srgb,var(--accent) 6%,var(--paper))}
 .freecard{padding:16px 18px}.freecard .price,.procard .price{font-size:26px;font-weight:700;margin:2px 0 6px}.freecard ul{padding-left:18px;color:var(--muted);font-size:14.5px}
@@ -1398,6 +1399,17 @@ parking layout you can open in CAD, where draft zoning rule sheets exist. A star
 """
 
 
+PROMO = {"code": "YEAREND", "text": "Through December 31: Pro is $199 for the year with code YEAREND.", "until": "2026-12-31"}
+
+
+def _promo_line() -> str:
+    """A limited-time offer above the plans, shown through its last day (Pacific time)."""
+    from datetime import datetime, timedelta, timezone
+
+    today = (datetime.now(timezone.utc) - timedelta(hours=8)).date().isoformat()
+    return f'<p class="promo"><b>{escape(PROMO["text"])}</b></p>' if PROMO and today <= PROMO["until"] else ""
+
+
 def pro(prices: dict | None) -> str:
     m, y = (prices or {}).get("month"), (prices or {}).get("year")
     if m and y:  # choose monthly or yearly
@@ -1413,7 +1425,7 @@ def pro(prices: dict | None) -> str:
 <h1>Plans and pricing</h1>
 <p class="lede">Basesheet is free for everyday use. Pro is for offices that run regular site studies: no monthly limit, plus
 the features that take real work to build and keep accurate. It also pays for the zoning research behind them.</p>
-<div class="pricegrid">
+{_promo_line()}<div class="pricegrid">
 <div class="freecard"><div class="mono tag">Free</div><p class="price">$0</p><ul><li>{escape(free)}</li><li>Every file format</li>
 <li>Zoning lookup where covered</li><li>25 saved plans with a free account</li></ul><p><a class="btns" href="/plans">Build a plan</a></p></div>
 <div class="procard"><div class="mono tag">Pro</div>
