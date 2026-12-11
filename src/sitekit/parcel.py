@@ -57,6 +57,7 @@ class ParcelSource:
     county_field: str = ""
     county_values: str = "none"
     filter: str = ""  # extra SQL for layers shared by several counties, e.g. "COUNTY = 'M'"
+    apn_prefix: bool = False  # retry a missed parcel number as a prefix (Salt Lake's 16-08-152-034 is stored 16081520340000)
     coverage: str = ""
     vintage: str = ""
     terms: str = ""
@@ -324,6 +325,22 @@ def _apn_where(src: ParcelSource, apn: str) -> str:
     return " OR ".join(parts) or "1=0"
 
 
+def _apn_by_prefix(src: ParcelSource, apn: str, out_sr: int) -> list[Feature]:
+    """A shortened parcel number: the parcels whose number starts with the digits typed. Used only when it settles on one
+    parcel, or on the base parcel (the number padded with zeros) among its units; otherwise nothing, so the miss message stands."""
+    digits = re.sub(r"[^0-9]", "", apn)
+    if len(digits) < 8:
+        return []
+    fld = src.apn_fields[0]
+    where = f"{fld} LIKE '{digits}%'" + (f" AND ({src.filter})" if src.filter else "")
+    feats = [_normalise(f, src) for f in query_features(src.url, where=where, out_sr=out_sr, max_offset=1)]
+    ids = {str(f.props.get(fld) or f.props.get("_APN") or "") for f in feats}
+    if len(ids) == 1:
+        return feats
+    base = [f for f in feats if re.fullmatch(digits + "0+", str(f.props.get(fld) or f.props.get("_APN") or ""))]
+    return base if len({str(f.props.get(fld) or f.props.get("_APN")) for f in base}) == 1 else []
+
+
 def parcel_by_apn(apn: str, out_sr: int, state: str, county: str | None = None) -> tuple[list[Feature], str, list[str]]:
     errors: list[str] = []
     src = source_for(state, county)
@@ -340,6 +357,8 @@ def parcel_by_apn(apn: str, out_sr: int, state: str, county: str | None = None) 
             c = county.lower().replace(" county", "")
             narrowed = [f for f in feats if not f.props.get("_COUNTY") or f.props["_COUNTY"].lower() == c]
             feats = narrowed or feats
+        if not feats and src.apn_prefix:
+            feats = _apn_by_prefix(src, apn, out_sr)
         if feats:
             return feats, src.label, errors
         errors.append(f"{src.name}: parcel number not found")

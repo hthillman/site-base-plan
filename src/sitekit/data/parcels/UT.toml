@@ -3,6 +3,7 @@ name = "Utah Statewide Parcels (Basic Parcels)"
 publisher = "Utah Geospatial Resource Center (UGRC, formerly AGRC)"
 url = "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahStatewideParcels/FeatureServer/0"
 apn_fields = ["PARCEL_ID", "ACCOUNT_NUM"]
+apn_prefix = true
 situs_field = "PARCEL_ADD"
 city_field = "PARCEL_CITY"
 county_field = "County"
